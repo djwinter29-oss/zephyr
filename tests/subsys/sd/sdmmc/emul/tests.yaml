@@ -12,3 +12,6 @@ common:
 
 tests:
   sd.sdmmc.emul.ops: {}
+  sd.sdmmc.emul.spi:
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=boards/native_sim_spi.overlay

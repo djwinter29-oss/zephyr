@@ -67,6 +67,40 @@ ZTEST(sdmmc_emul, test_inject_acmd41_blocks_init)
 	zassert_ok(sd_init(dev, &card), "init after clear");
 }
 
+ZTEST(sdmmc_emul, test_spi_cid_read_error)
+{
+	struct sdhc_host_props props;
+	int ret;
+
+	zassert_ok(sdhc_get_host_props(dev, &props), "get host properties");
+	if (!props.is_spi) {
+		ztest_test_skip();
+	}
+
+	zassert_ok(sdhc_emul_set_fault(dev, SD_SEND_CID));
+	ret = sd_init(dev, &card);
+	zassert_ok(sdhc_emul_clear_fault(dev));
+	zassert_not_equal(ret, 0, "CID read error should fail initialization");
+	zassert_ok(sd_init(dev, &card), "init after clearing CID fault");
+}
+
+ZTEST(sdmmc_emul, test_spi_csd_read_error)
+{
+	struct sdhc_host_props props;
+	int ret;
+
+	zassert_ok(sdhc_get_host_props(dev, &props), "get host properties");
+	if (!props.is_spi) {
+		ztest_test_skip();
+	}
+
+	zassert_ok(sdhc_emul_set_fault(dev, SD_SEND_CSD));
+	ret = sd_init(dev, &card);
+	zassert_ok(sdhc_emul_clear_fault(dev));
+	zassert_not_equal(ret, 0, "CSD read error should fail initialization");
+	zassert_ok(sd_init(dev, &card), "init after clearing CSD fault");
+}
+
 /* CMD8 errors are retried, then treated as a legacy card. Init still succeeds. */
 ZTEST(sdmmc_emul, test_cmd8_error_falls_back_to_legacy)
 {
